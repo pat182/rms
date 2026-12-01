@@ -2,16 +2,16 @@ from typing import Literal, Optional
 
 from ...core.dependencies import get_db
 from ...dependencies import (
-    get_menu_service, get_menu_item_service, get_menu_category_service, get_current_restaurant, require_role
+    get_menu_service, get_menu_item_service, get_menu_category_service, require_role
 )
-from ...model import User, Restaurant
+from ...model import Restaurant
 from ...schemas import (
     MenuResponse,
     CreateMenuRequest,
     CreateMenuResponse,PaginatedResponse, MenuData, CreateCompleteMenuRequest, CreateCompleteMenuResponse,
     UpdateMenuStatusRequest
 )
-from ...model.repositories import MenuRepository
+from ...model.repositories import MenuRepository, RoleRepo
 from ...schemas.menu.menu_schema_v2 import UpdateCompleteMenuRequest
 from ...services import MenuService,MenuItemService,MenuCategoryService
 from ...services.storage import get_file_storage_service
@@ -28,7 +28,7 @@ router = APIRouter(
 
 @router.get("",response_model=PaginatedResponse[MenuData])
 async def index(
-        restaurant=Depends(require_role("owner")),
+        restaurant=Depends(require_role(RoleRepo.OWNER)),
         page:int=Query(1,ge=1),
         page_size:int=Query(25,ge=1),
         db: AsyncSession = Depends(get_db),
@@ -45,7 +45,7 @@ async def index(
 @router.get("/{menu_id}",response_model=MenuResponse)
 async def get_menu(
         menu_id:int ,
-        restaurant=Depends(require_role("owner")),
+        restaurant=Depends(require_role(RoleRepo.OWNER)),
         menu_service: MenuService = Depends(get_menu_service)
 ):
     try:
@@ -69,7 +69,7 @@ async def update_status(
         payload: UpdateMenuStatusRequest,
         db: AsyncSession = Depends(get_db),
         menu_service: MenuService = Depends(get_menu_service),
-        restaurant=Depends(require_role("owner")),
+        restaurant=Depends(require_role(RoleRepo.OWNER)),
 ):
 
         try:
@@ -97,7 +97,7 @@ async def create_menu(
         payload: CreateMenuRequest,
         db: AsyncSession = Depends(get_db),
         menu_service: MenuService = Depends(get_menu_service),
-        restaurant=Depends(require_role("owner")),
+        restaurant=Depends(require_role(RoleRepo.OWNER)),
 ):
 
     try:
@@ -123,7 +123,7 @@ async def create_menu(
 @router.post("/complete", response_model=CreateCompleteMenuResponse)
 async def create_menu_complete(
         payload: CreateCompleteMenuRequest,
-        restaurant:Restaurant=Depends(require_role("owner")),
+        restaurant:Restaurant=Depends(require_role(RoleRepo.OWNER)),
         menu_service: MenuService = Depends(get_menu_service),
         db: AsyncSession = Depends(get_db),
         item_service: MenuItemService = Depends(get_menu_item_service),
@@ -154,7 +154,7 @@ async def update_complete(
         menu_id: int,
         payload : UpdateCompleteMenuRequest,
         menu_service: MenuService = Depends(get_menu_service),
-        restaurant: Restaurant = Depends(require_role("owner")),
+        restaurant: Restaurant = Depends(require_role(RoleRepo.OWNER)),
         db: AsyncSession = Depends(get_db),
         item_service: MenuItemService = Depends(get_menu_item_service),
         category_service: MenuCategoryService = Depends(get_menu_category_service)
