@@ -11,7 +11,7 @@ from ...schemas.restaurant import (
     RestaurantData, UpdateRestaurantResponse, CompleteRestaurantResponse
 )
 from ...services.restaurant.restaurant_service import RestaurantService
-from ...model.repositories import RestaurantRepository
+from ...model.repositories import RestaurantRepository, RoleRepo
 from ...core.dependencies import get_db
 
 from fastapi import APIRouter, Depends, HTTPException,Query
@@ -119,7 +119,7 @@ async def create_restaurant(
 async def update_restaurant(
     payload: CreateRestaurantRequest,
     db: AsyncSession = Depends(get_db),
-    restaurant=Depends(require_role("owner")),
+    restaurant=Depends(require_role(RoleRepo.OWNER)),
 ):
     restaurant_service = RestaurantService(db)
     try:

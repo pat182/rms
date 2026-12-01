@@ -10,6 +10,7 @@ from .dining_session_repo import DiningSessionRepo
 from .customer_interface.customer_order_repo import CustomerOrderRepo
 from .customer_interface.customer_order_item_repo import CustomerOrderItemRepo
 from .restaurant_config_repo import RestaurantConfigRepository
+from .role_repo import RoleRepo
 
 __all__ = [
     "MenuRepository",
@@ -23,5 +24,6 @@ __all__ = [
     "CustomerOrderRepo",
     "CustomerOrderItemRepo",
     "RestaurantConfigRepository",
-    "RestaurantOpHoursRepository"
+    "RestaurantOpHoursRepository",
+    "RoleRepo",
 ]
