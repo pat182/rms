@@ -1,9 +1,11 @@
 # from pygments.lexers import data
+from multiprocessing import managers
 from typing import Optional, Literal
 
 from ...core.dependencies import get_db
 from ...dependencies.restaurant_dependencies import get_restaurant_table_service
 from ...model import Restaurant,DiningSession
+from ...model.repositories import RoleRepo
 from ...model.repositories.restaurant_table_repo import RestaurantTableRepo
 from ...schemas import PaginatedResponse
 from ...services.restaurant import RestaurantTableService
@@ -31,7 +33,7 @@ router = APIRouter(
 
 @router.get("", response_model=PaginatedResponse[TableWithDinningSessionData])
 async def index(
-    restaurant=Depends(require_role("owner")),
+    restaurant=Depends(require_role(RoleRepo.OWNER)),
     page: int = Query(1, ge=1),
     page_size: int = Query(25, ge=1),
     db: AsyncSession = Depends(get_db),
