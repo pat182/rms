@@ -33,7 +33,7 @@ router = APIRouter(
 
 @router.get("", response_model=PaginatedResponse[TableWithDinningSessionData])
 async def index(
-    restaurant=Depends(require_role(RoleRepo.OWNER)),
+    auth_data=Depends(require_role(*RoleRepo.OWNER_MANAGER)),
     page: int = Query(1, ge=1),
     page_size: int = Query(25, ge=1),
     db: AsyncSession = Depends(get_db),
@@ -44,6 +44,7 @@ async def index(
     search: Optional[str] = Query(None),
     dashboard: bool = Query(False),
 ):
+    resto,_ = auth_data
     resto_table_repo = RestaurantTableRepo(db)
 
     if dashboard:
@@ -63,7 +64,7 @@ async def index(
         sort_by,
         sort_order,
         search,
-        restaurant.id,
+        resto.id,
         relationships=[dining_sessions_loader],
     )
 
@@ -78,13 +79,15 @@ async def index(
 @router.post("",response_model=CreateRestoTableResponse)
 async def create_restaurant_table(
     payload : list[CreateRestoRequest],
-    restaurant=Depends(require_role("owner")),
+    auth_data=Depends(require_role(RoleRepo.OWNER)),
     table_service: RestaurantTableService = Depends(get_restaurant_table_service),
     db: AsyncSession = Depends(get_db),
 
 ):
+    resto,_ = auth_data
+
     try:
-        tables = await table_service.create_resto_table(restaurant, payload)
+        tables = await table_service.create_resto_table(resto, payload)
         await db.commit()
         return {
             "success": True,
@@ -105,15 +108,16 @@ async def create_restaurant_table(
 async def update_resto_table(
     table_id: int,
     payload: CreateRestoRequest,
-    restaurant=Depends(require_role("owner")),
+    auth_data=Depends(require_role(RoleRepo.OWNER)),
     table_service: RestaurantTableService = Depends(get_restaurant_table_service),
     db: AsyncSession = Depends(get_db),
 ):
+    resto, _ = auth_data
     try:
         table = await table_service.update_resto_table(
             table_id,
             payload,
-            restaurant.id,
+            resto.id,
         )
         await db.commit()
         return {
@@ -133,11 +137,12 @@ async def update_resto_table(
 @router.get("/{table_id}",response_model=ShowRestoTableResponse)
 async def show(
     table_id: int,
-    restaurant=Depends(require_role("owner")),
+    auth_data=Depends(require_role(RoleRepo.OWNER)),
     table_service: RestaurantTableService = Depends(get_restaurant_table_service),
 ):
+    resto,_ = auth_data
     try:
-        table = await table_service.get_resto_table(table_id, restaurant.id)
+        table = await table_service.get_resto_table(table_id, resto.id)
         return {
             "success": True,
             "data": table
@@ -155,11 +160,12 @@ async def show(
 async def delete_table(
     table_id: int,
     table_service: RestaurantTableService = Depends(get_restaurant_table_service),
-    restaurant=Depends(require_role("owner")),
+    auth_data=Depends(require_role("owner")),
     db: AsyncSession = Depends(get_db),
 ):
+    resto,_ = auth_data
     try:
-        await table_service.delete_resto_table(table_id,restaurant.id)
+        await table_service.delete_resto_table(table_id,resto.id)
         await db.commit()
         return {
             "success": True,

@@ -10,9 +10,6 @@ async def get_current_restaurant(
     auth_user: User = Depends(get_authenticated_user),
 ):
 
-
-
-
     restaurant = next(
         (
             r.restaurants
@@ -50,11 +47,13 @@ def require_role(*allowed_roles: str):
             ),
             None,
         )
+
         if not restaurant:
             raise HTTPException(
                 status_code=403,
                 detail="Restaurant access denied",
             )
-        return restaurant
+
+        return restaurant,auth_user
 
     return dependency
