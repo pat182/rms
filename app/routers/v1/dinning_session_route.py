@@ -29,7 +29,7 @@ router = APIRouter(
 @router.get("",response_model=PaginatedResponse[DiningSessionWithTableData])
 async def dining_sesh_index(
     request : Request,
-    auth_data = Depends(require_role(RoleRepo.OWNER)),
+    auth_data = Depends(require_role(*RoleRepo.OWNER_MANAGER)),
     page: int = Query(1, ge=1),
     page_size: int = Query(25, ge=1),
     sort_by: Optional[
@@ -66,7 +66,7 @@ async def update_dinning_sesh_status(
         payload : CreateSeshStatusRequest,
         table_service: RestaurantTableService = Depends(get_restaurant_table_service),
         db: AsyncSession = Depends(get_db),
-        auth_data = Depends(require_role(RoleRepo.OWNER)),
+        auth_data = Depends(require_role(*RoleRepo.OWNER_MANAGER)),
         redis: Redis = Depends(get_redis),
 ):
     resto,_ = auth_data
@@ -116,7 +116,7 @@ async def update_dinning_sesh_status(
 @router.get("/{session_token}/modal-order",response_model=GetOrdersWithItemData)
 async def get_sesh_order(
     session_token: str,
-    auth_data=Depends(require_role(RoleRepo.OWNER)),
+    auth_data=Depends(require_role(*RoleRepo.OWNER_MANAGER)),
     sesh_service: DiningSessionService = Depends(get_dining_session_service)
 ):
     try:
@@ -136,7 +136,7 @@ async def get_sesh_order(
 @router.put("/{session_token}/extend")
 async def extend_dining_session(
     session_token: str,
-    auth_data=Depends(require_role(RoleRepo.OWNER)),
+    auth_data=Depends(require_role(*RoleRepo.OWNER_MANAGER)),
     redis: Redis = Depends(get_redis),
 ):
     try:
