@@ -1,3 +1,4 @@
+
 services:
   api:
     build:
@@ -15,4 +16,13 @@ services:
       - ./uploads:/app/uploads
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  redis:
+    image: redis:alpine
+    container_name: rms-redis
+    ports:
+      - "6379:6379"
     restart: unless-stopped
