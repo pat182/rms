@@ -7,5 +7,6 @@ __all__ = [
     "OrderStatusRequest",
     "JoinRequestApproval",
     "CustomerOrderData",
-    "CustomerOrderWithItemsAndSession"
+    "CustomerOrderWithItemsAndSession",
+    "GetOrdersWithItemData"
 ]

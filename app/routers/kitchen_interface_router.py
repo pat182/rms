@@ -24,13 +24,14 @@ router = APIRouter(
 async def get_orders(
     start_date: datetime | None = Query(default=None),
     end_date: datetime | None = Query(default=None),
-    restaurant=Depends(require_role("owner", "manager", "kitchen")),
+    auth_data=Depends(require_role(*RoleRepo.OWNER_STAFF)),
     db: AsyncSession = Depends(get_db)
 ):
+    resto,_ = auth_data
     order_repo = CustomerOrderRepo(db)
 
     orders = await order_repo.get_orders_kitchen(
-        restaurant.id,
+        resto.id,
         start_date,
         end_date
     )
@@ -46,9 +47,11 @@ async def update_order_status(
     payload : OrderStatusRequest,
     dining_session_token: str = Header(..., alias="X-DINING-SESSION-TOKEN"),
     db: AsyncSession = Depends(get_db),
-    restaurant=Depends( require_role(RoleRepo.OWNER_STAFF) ),
+    auth_data=Depends( require_role(*RoleRepo.OWNER_STAFF) ),
     order_service = Depends(get_customer_order_service),
 ):
+    # resto, _ = auth_data
+
     try:
         order = await order_service.update_customer_order_status(order_id, payload,dining_session_token)
 
