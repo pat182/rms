@@ -119,8 +119,9 @@ async def create_restaurant(
 async def update_restaurant(
     payload: CreateRestaurantRequest,
     db: AsyncSession = Depends(get_db),
-    restaurant=Depends(require_role(RoleRepo.OWNER)),
+    auth_data=Depends(require_role(RoleRepo.OWNER)),
 ):
+    restaurant,_=auth_data
     restaurant_service = RestaurantService(db)
     try:
 

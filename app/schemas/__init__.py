@@ -41,4 +41,5 @@ __all__ = [
     "UpdateCompleteSubcategoryRequest",
     "CreatedMenuCategoryData",
     "ModifiedCompleteMenuData",
+    "UsersResponseV3"
 ]

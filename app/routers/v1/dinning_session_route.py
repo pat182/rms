@@ -6,7 +6,7 @@ from ...core.websocket import manager
 from ...dependencies.restaurant_dependencies import (get_restaurant_table_service,get_dining_session_service)
 from ...core.dependencies import get_db
 from ...dependencies import (require_role, get_redis)
-from ...model.repositories import DiningSessionRepo
+from ...model.repositories import DiningSessionRepo, RoleRepo
 from ...schemas import PaginatedResponse
 from ...schemas.customer_interface import GetOrdersWithItemData
 from ...schemas.restaurant import CreateSeshStatusRequest, DiningSessionWithTableData
@@ -29,7 +29,7 @@ router = APIRouter(
 @router.get("",response_model=PaginatedResponse[DiningSessionWithTableData])
 async def dining_sesh_index(
     request : Request,
-    restaurant=Depends(require_role("owner")),
+    auth_data = Depends(require_role(RoleRepo.OWNER)),
     page: int = Query(1, ge=1),
     page_size: int = Query(25, ge=1),
     sort_by: Optional[
@@ -40,7 +40,8 @@ async def dining_sesh_index(
     db: AsyncSession = Depends(get_db),
     sesh_service: DiningSessionService = Depends(get_dining_session_service)
 ):
-    filters = await sesh_service.generate_filter(request,restaurant.id)
+    resto,_ = auth_data
+    filters = await sesh_service.generate_filter(request,resto.id)
     dining_sesh_repo = DiningSessionRepo(db)
 
     dining_sesh, total = await dining_sesh_repo.filter(
@@ -65,10 +66,10 @@ async def update_dinning_sesh_status(
         payload : CreateSeshStatusRequest,
         table_service: RestaurantTableService = Depends(get_restaurant_table_service),
         db: AsyncSession = Depends(get_db),
-        restaurant=Depends(require_role("owner")),
+        auth_data = Depends(require_role(RoleRepo.OWNER)),
         redis: Redis = Depends(get_redis),
 ):
-
+    resto,_ = auth_data
     try:
         dining_sesh = await table_service.update_table_sesh_status(
             session_token,
@@ -77,7 +78,7 @@ async def update_dinning_sesh_status(
         await db.commit()
 
         await manager.broadcast(
-            f"kitchen_orders:{restaurant.id}",
+            f"kitchen_orders:{resto.id}",
             jsonable_encoder({
                 "event": "dining_session_status_updated",
                 "data": {
@@ -115,7 +116,7 @@ async def update_dinning_sesh_status(
 @router.get("/{session_token}/modal-order",response_model=GetOrdersWithItemData)
 async def get_sesh_order(
     session_token: str,
-    restaurant=Depends(require_role("owner")),
+    auth_data=Depends(require_role(RoleRepo.OWNER)),
     sesh_service: DiningSessionService = Depends(get_dining_session_service)
 ):
     try:
@@ -135,7 +136,7 @@ async def get_sesh_order(
 @router.put("/{session_token}/extend")
 async def extend_dining_session(
     session_token: str,
-    restaurant=Depends(require_role("owner")),
+    auth_data=Depends(require_role(RoleRepo.OWNER)),
     redis: Redis = Depends(get_redis),
 ):
     try:

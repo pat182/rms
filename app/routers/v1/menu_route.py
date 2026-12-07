@@ -28,7 +28,7 @@ router = APIRouter(
 
 @router.get("",response_model=PaginatedResponse[MenuData])
 async def index(
-        restaurant=Depends(require_role(RoleRepo.OWNER)),
+        auth_data=Depends(require_role(RoleRepo.OWNER)),
         page:int=Query(1,ge=1),
         page_size:int=Query(25,ge=1),
         db: AsyncSession = Depends(get_db),
@@ -36,20 +36,23 @@ async def index(
         sort_order: Optional[Literal["asc", "desc"]] = Query(None),
         search: Optional[str] = Query(None)
 ):
+    resto,_ = auth_data
+
     menu_repo = MenuRepository(db)
 
-    menu, total = await menu_repo.filter(page, page_size, sort_by, sort_order, search,restaurant.id)
+    menu, total = await menu_repo.filter(page, page_size, sort_by, sort_order, search,resto.id)
 
     return PaginatedResponse(page=page, page_size=page_size, total_items=total, data=menu)
 
 @router.get("/{menu_id}",response_model=MenuResponse)
 async def get_menu(
         menu_id:int ,
-        restaurant=Depends(require_role(RoleRepo.OWNER)),
+        auth_data=Depends(require_role(RoleRepo.OWNER)),
         menu_service: MenuService = Depends(get_menu_service)
 ):
+    resto, _ = auth_data
     try:
-        menu = await menu_service.get_menu(menu_id,restaurant.id)
+        menu = await menu_service.get_menu(menu_id,resto.id)
         return MenuResponse(
             success=True,
             data=menu
@@ -69,12 +72,12 @@ async def update_status(
         payload: UpdateMenuStatusRequest,
         db: AsyncSession = Depends(get_db),
         menu_service: MenuService = Depends(get_menu_service),
-        restaurant=Depends(require_role(RoleRepo.OWNER)),
+        auth_data=Depends(require_role(RoleRepo.OWNER)),
 ):
-
+        resto, _ = auth_data
         try:
 
-            data = await menu_service.update_status(menu_id,payload.is_active,restaurant.id)
+            data = await menu_service.update_status(menu_id,payload.is_active,resto.id)
             await db.commit()
             return CreateMenuResponse(
                 success=True,
@@ -97,12 +100,12 @@ async def create_menu(
         payload: CreateMenuRequest,
         db: AsyncSession = Depends(get_db),
         menu_service: MenuService = Depends(get_menu_service),
-        restaurant=Depends(require_role(RoleRepo.OWNER)),
+        auth_data=Depends(require_role(RoleRepo.OWNER)),
 ):
-
+    resto,_ = auth_data
     try:
 
-        new_menu = await menu_service.create_menu(payload,restaurant.id)
+        new_menu = await menu_service.create_menu(payload,resto.id)
         await db.commit()
         return {
             "success": True,
@@ -123,15 +126,16 @@ async def create_menu(
 @router.post("/complete", response_model=CreateCompleteMenuResponse)
 async def create_menu_complete(
         payload: CreateCompleteMenuRequest,
-        restaurant:Restaurant=Depends(require_role(RoleRepo.OWNER)),
+        auth_data=Depends(require_role(RoleRepo.OWNER)),
         menu_service: MenuService = Depends(get_menu_service),
         db: AsyncSession = Depends(get_db),
         item_service: MenuItemService = Depends(get_menu_item_service),
         category_service: MenuCategoryService = Depends(get_menu_category_service)
 ):
+    resto, _ = auth_data
     try:
 
-        menu = await menu_service.create_complete_menu(payload,item_service,category_service,restaurant.id)
+        menu = await menu_service.create_complete_menu(payload,item_service,category_service,resto.id)
         await db.commit()
         return CreateCompleteMenuResponse(
                 success=True,
@@ -154,15 +158,16 @@ async def update_complete(
         menu_id: int,
         payload : UpdateCompleteMenuRequest,
         menu_service: MenuService = Depends(get_menu_service),
-        restaurant: Restaurant = Depends(require_role(RoleRepo.OWNER)),
+        auth_data=Depends(require_role(RoleRepo.OWNER)),
         db: AsyncSession = Depends(get_db),
         item_service: MenuItemService = Depends(get_menu_item_service),
         category_service: MenuCategoryService = Depends(get_menu_category_service)
 ):
+    resto, _ = auth_data
     fss = get_file_storage_service()
 
     try:
-        menu = await menu_service.update_complete_menu(menu_id,payload,item_service,category_service,restaurant.id)
+        menu = await menu_service.update_complete_menu(menu_id,payload,item_service,category_service,resto.id)
 
         await db.commit()
         for image_path in menu.removed_image:
