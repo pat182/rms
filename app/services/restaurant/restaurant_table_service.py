@@ -231,4 +231,9 @@ class RestaurantTableService:
         ):
             is_open = current_time < yesterday_hours.closing_time
 
+        print("Timezone:", resto.country.timezone)
+        print("Current time:", now)
+        print("Current day:", current_day)
+        print("Opening:", today_hours.opening_time if today_hours else None)
+        print("Closing:", today_hours.closing_time if today_hours else None)
         return is_open
