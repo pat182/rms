@@ -40,7 +40,7 @@ For the Docker development setup, install Docker Desktop instead of installing P
 4. Start the development server:
 
    ```powershell
-   uv run uvicorn app.main:app --reload
+   uv run fastapi dev
    ```
 
 The API is available at <http://localhost:8000>. Interactive API documentation is at <http://localhost:8000/docs>.
