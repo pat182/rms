@@ -3,12 +3,12 @@ from typing import Literal, Optional
 from ...core.logger import log_info
 from ...dependencies import get_authenticated_user, require_role
 from ...model import User, Restaurant, RestaurantUser
-from ...schemas import PaginatedResponse
+from ...schemas import PaginatedResponse, RestaurantDataWithCountry
 from ...schemas.restaurant import (
     CreateRestaurantRequest,
     CreateRestaurantResponse,
     RestaurantStatusRequest,
-    RestaurantData, UpdateRestaurantResponse, CompleteRestaurantResponse
+    RestaurantDataWithCountry, UpdateRestaurantResponse, CompleteRestaurantResponse
 )
 from ...services.restaurant.restaurant_service import RestaurantService
 from ...model.repositories import RestaurantRepository, RoleRepo
@@ -23,7 +23,7 @@ router = APIRouter(
     tags=["Restaurants"],
     dependencies=[Depends(get_authenticated_user)],
 )
-@router.get("",response_model=PaginatedResponse[RestaurantData])
+@router.get("",response_model=PaginatedResponse[RestaurantDataWithCountry])
 async def index(
     page:int=Query(1,ge=1),
     page_size:int=Query(25,ge=1),
