@@ -1,7 +1,7 @@
 
 from datetime import datetime
 from app.core.base_schema import BaseSchema
-from app.schemas.restaurant.restaurant_schema import RestaurantData, RestaurantDataComplete
+from app.schemas.restaurant.restaurant_schema import RestaurantDataWithCountry, RestaurantDataComplete
 from app.schemas.role_schema import RoleData
 
 from pydantic import ConfigDict
@@ -25,7 +25,7 @@ class UserRestaurants(BaseSchema):
     id: int
     restaurant_id : int
     user_id : int
-    restaurants : RestaurantData
+    restaurants : RestaurantDataWithCountry
     created_at : datetime
     updated_at: datetime
     model_config = ConfigDict(from_attributes=True)
