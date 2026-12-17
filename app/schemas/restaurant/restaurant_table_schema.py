@@ -1,9 +1,9 @@
 from datetime import datetime
 from typing import Literal
 
-
-from ...schemas.restaurant.restaurant_schema import RestaurantData
+from ...schemas.restaurant.restaurant_schema import RestaurantDataWithCountry
 from ...core.base_schema import BaseSchema
+
 from pydantic import ConfigDict
 
 
@@ -46,7 +46,7 @@ class DefaultRestoTable(BaseSchema):
 
 
 class TableWithRestoData(BaseSchema):
-    restaurant: RestaurantData
+    restaurant: RestaurantDataWithCountry
 
 class TableWithDinningSessionData(DefaultRestoTable):
     dining_sessions: list[DefaultDinningSession] = []
