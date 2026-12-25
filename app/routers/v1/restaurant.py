@@ -113,7 +113,7 @@ async def create_restaurant(
     except Exception:
         await db.rollback()
         raise HTTPException(status_code=500, detail="Failed to create restaurant")
-
+#test
 # response_model=UpdateRestaurantResponse
 @router.put("",)
 async def update_restaurant(
