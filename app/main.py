@@ -24,8 +24,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi import FastAPI,Request
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    setup_logging()
     if not settings.TESTING:
         await connect_redis(app)
     try:
@@ -40,7 +42,6 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-setup_logging()
 BASE_DIR = Path(__file__).resolve().parent.parent
 UPLOADS_DIR = BASE_DIR / "uploads"
 UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
@@ -94,7 +95,7 @@ app.include_router(kitchen_interface_router)
 async def check_client_type(request: Request, call_next):
     auth_header = request.headers.get("Authorization", "").lower()
 
-    if auth_header.startswith("bearer ") or auth_header.startswith("Bearer "):
+    if auth_header.startswith("bearer "):
         client_type = "app"
     else:
         client_type = "browser"
