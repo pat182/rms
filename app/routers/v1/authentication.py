@@ -56,6 +56,9 @@ async def login(
         access_exp=token_data['expires_in'],
         refresh_exp=token_data['r_expires_in'],
     )
+    # from app.core.logger import (log_info)
+    # log_info(data=token_data)
+
     return TokenResponse(
         token=Tokens(**token_data),
         csrf=token_data['csrf_token'],
